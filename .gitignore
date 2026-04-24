@@ -217,3 +217,5 @@ __marimo__/
 
 # Custom
 .ssh
+prepared_outputs
+transactions
