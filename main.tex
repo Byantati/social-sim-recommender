@@ -1,0 +1,327 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{float}
+\usepackage[section]{placeins}
+\usepackage{booktabs}
+
+\author{}
+\date{}
+\emergencystretch=1em
+
+\title{A Lightweight Agent-Based Artificial Intelligence Framework for Consumer Behavior Modeling, Validation on Real Transaction-Derived Data, and Synthetic Scenario Generation}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This paper presents a lightweight agent-based artificial intelligence framework for modeling consumer behavior under the combined influence of internal need dynamics, budget constraints, habit formation, and social influence. In contrast to computationally expensive approaches based on large language model agents, the proposed framework relies on many simple and interpretable agents whose structure is better aligned with the routine and boundedly rational nature of mass consumer behavior. The model is calibrated and validated on pre-crisis transaction-derived data aggregated into three consumption categories: survival, socialization, and self-realization. The baseline simulation is evaluated against real data using mean category shares, weekday profiles, monthly profiles, and autocorrelation structure. The validated baseline is then used to generate synthetic counterfactual scenarios, including crisis conditions, recommendation-based interventions, and combined crisis-mitigation regimes. The results show that the baseline model reproduces the main structural properties of real data, while crisis scenarios shift consumption toward survival and away from higher-order categories. Recommendation pressure targeted at self-realization partially offsets this crisis-induced contraction. The framework can therefore serve as a source of synthetic but behaviorally plausible data for artificial intelligence pipelines involving training, validation, and stress testing of predictive models.
+\end{abstract}
+
+\textbf{Keywords:} artificial intelligence, agent-based modeling, consumer behavior, synthetic data, social influence, recommendation systems, scenario analysis.
+
+\section{Introduction}
+Artificial intelligence is increasingly used to model behavior in economic and social systems. One influential trend in recent years has been the use of large language model based agents that communicate, reason, and coordinate with one another. Such approaches are flexible and expressive, but they are also computationally expensive and may be unnecessarily complex for domains in which the modeled entities are not reflective conversational actors, but relatively simple routine decision-makers.
+
+Consumer behavior is one such domain. In many practical settings, consumer decisions are driven not by elaborate verbal reasoning, but by recurrent needs, limited budgets, habits, social context, and environmental conditions. For such domains, lightweight agent-based artificial intelligence remains an attractive alternative. It requires fewer computational resources, offers clearer interpretability, and may better reflect the structure of the modeled object itself.
+
+The goal of this study is to develop and validate a lightweight agent-based artificial intelligence framework for consumer behavior simulation and synthetic scenario generation. The model is calibrated against transaction-derived pre-crisis data and then used to construct counterfactual synthetic scenarios, including crisis conditions and targeted recommendation interventions. The practical motivation is twofold. First, the model should reproduce the main structural properties of real consumption data. Second, it should be capable of generating plausible but not historically observed trajectories that can be used for downstream artificial intelligence tasks such as training, validation, and stress testing of predictive systems.
+
+The paper makes four contributions. First, it proposes an interpretable consumer behavior model that combines internal need dynamics, market-based budget restriction, habit formation, and social influence. Second, it validates the baseline simulation against real transaction-derived data. Third, it demonstrates that the framework can generate coherent synthetic crisis scenarios. Fourth, it shows that recommendation pressure can partially compensate for crisis-induced contraction in self-realization consumption.
+
+\section{Related Works}
+Agent-based modeling has long been used to study complex socio-economic systems in which aggregate patterns emerge from decentralized interactions among heterogeneous agents. This line of research is especially relevant when the objective is not only to describe equilibrium outcomes, but also to reproduce dynamic adjustment, local interaction effects, and structurally plausible counterfactual scenarios.
+
+A second relevant research direction concerns consumer behavior modeling. In this literature, purchasing decisions are explained through combinations of needs, preferences, limited budgets, adaptation, and contextual effects. Guleva et al.~\cite{guleva2023value} provided an in-depth analysis of consumer behavior and proposed a value-based model of customer decision-making that serves as a starting point for the present study. In contrast to descriptive or purely predictive approaches, agent-based consumer models are particularly useful when one needs to simulate alternative trajectories under conditions that are absent from historical observations.
+
+A third relevant stream concerns recommendation systems and demand shaping. Recommendation mechanisms influence user attention and purchase structure by selectively increasing the salience of specific categories or products. In empirical settings, however, recommendation studies are often restricted to logged historical interactions and therefore provide limited support for counterfactual analysis outside the observed sample. This creates a natural role for simulation-based experimentation.
+
+Finally, synthetic data generation has become increasingly important in artificial intelligence workflows. Synthetic data are especially useful when real observations are incomplete, access-restricted, or do not contain enough examples of rare, stress, or future-like regimes. At the same time, synthetic data are only useful if they preserve important structural properties of real behavior. For this reason, validation against empirical observations remains a necessary step before a simulation framework can be used as a reliable generator of synthetic behavioral data.
+
+\section{Data and Empirical Baseline}
+The empirical basis of the study consists of anonymized debit card transaction records from a Russian commercial bank. The raw dataset available for this study spans the period from May 1, 2017 to January 31, 2019. Each transaction record includes an anonymized customer identifier, transaction date, transaction amount, and merchant category code (MCC).
+
+For the purposes of behavioral modeling, the raw transaction stream was cleaned and filtered in several stages. We retained only purchase-like transactions and excluded operations that do not directly reflect day-to-day consumer demand, such as cash withdrawals, transfers, reversals, refunds, commissions, and other service operations. In addition, to avoid edge effects caused by incomplete final observations, the empirical baseline used in the simulation experiments was truncated at January 28, 2019.
+
+After filtering and truncation, the final empirical sample used for calibration and validation contained 5,487,321 transactions observed over 613 daily snapshots. The resulting data were then aggregated by day and mapped from merchant category codes to three analytically meaningful consumption groups, denoted by $\mathcal{C}$:
+
+\[
+\mathcal{C} = \left\{\text{survival},\ \text{socialization},\ \text{self-realization}\right\}.
+\]
+
+The empirical preprocessing pipeline consisted of four stages:
+(i) filtering raw bank operations to retain purchase-like transactions only;
+(ii) mapping MCC codes into the three analytical categories;
+(iii) aggregating transaction amounts to daily category totals; and
+(iv) normalizing these totals into daily category shares used as the empirical environment for simulation calibration and validation.
+
+For each day $t$, total spending in each category was aggregated and normalized by total daily spending:
+
+\[
+\mathrm{Share}_c(t) = \frac{X_c(t)}{\sum_{k \in \mathcal{C}} X_k(t)}, \qquad c \in \mathcal{C},
+\]
+
+where $X_c(t)$ denotes daily observed spending in category $c$.
+
+The resulting empirical environment is represented as a daily time series
+
+\[
+E(t) = \bigl(\text{survival}(t),\ \text{socialization}(t),\ \text{self-realization}(t),\ \text{crisis}(t)\bigr).
+\]
+
+For baseline validation, the crisis component was set to zero.
+
+\section{Model}
+
+Figure~\ref{fig:model_architecture} presents the overall architecture of the proposed framework. Internal need dynamics generate category-specific demand pressure, which is subsequently modified by habit formation, social influence, and the external environment. Desired demand is then passed through a budget-constrained market allocation stage to produce realized purchases and aggregate daily category shares.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/model_architecture_en.png}
+\caption{Overall architecture of the proposed consumer behavior simulation framework. Internal need dynamics generate category-specific demand pressure, which is modified by habit formation, social influence, and the external environment. Desired demand is then passed through a budget-constrained market allocation stage to produce realized purchases and aggregate daily category shares.}
+\label{fig:model_architecture}
+\end{figure}
+
+\subsection{Agents and Need Formation}
+The model considers a population of heterogeneous agents indexed by $i=1,\dots,N$. Each agent evolves in discrete time $t=1,\dots,T$ and allocates resources among the three consumption categories in $\mathcal{C}$.
+
+Each agent has category-specific internal state variables that control demand intensity. For category $c$, the key internal pressure variable is denoted by $P_{i,c}(t)$. A regular depletion term $P^{\mathrm{reg}}_{i,c}$ reduces this state over time.
+
+The pressure-driven behavioral intensity score is represented as
+
+\[
+J_{i,c}(t)=f\bigl(P_{i,c}(t),P^{\mathrm{reg}}_{i,c},k_{i,c},k1_{i,c},Ip_{i,c},Is_{i,c},J0_{i,c},R0_{i,c}\bigr),
+\]
+
+where $f(\cdot)$ is the nonlinear transformation inherited from the simulation core.
+
+The probability of activating consumption in category $c$ is
+
+\[
+p_{i,c}(t)=\frac{1}{1+a_{i,c}\exp\bigl(-b_{i,c}J_{i,c}(t)\bigr)}.
+\]
+
+In the calibrated baseline, this probability is augmented by a habit term:
+
+\[
+\tilde{p}_{i,c}(t)=\min\Bigl(1,\ p_{i,c}(t)+\beta_h H_{i,c}(t)\Bigr),
+\]
+
+where $H_{i,c}(t)$ is the habit state and $\beta_h$ is the habit boost coefficient.
+
+If category $c$ is activated, the desired consumption volume is generated stochastically:
+
+\[
+w_{i,c}(t)\sim \mathcal{N}\bigl(\mu_{i,c}(t),\sigma^2_{i,c}\bigr).
+\]
+
+\subsection{Habit Mechanism}
+Habit is modeled as a decaying memory of recent purchases:
+
+\[
+H_{i,c}(t+1)=\lambda_h H_{i,c}(t)+g_{i,c}(t),
+\]
+
+where $\lambda_h\in(0,1)$ is the habit decay coefficient and $g_{i,c}(t)$ is the purchase-driven increment.
+
+\subsection{Social Influence}
+Agents are connected through a social neighborhood structure. Each agent stores recent realized purchases, and the social signal for agent $i$ in category $c$ is defined as
+
+\[
+S_{i,c}(t)=\frac{1}{|N(i)|}\sum_{j\in N(i)}L_{j,c}(t),
+\]
+
+where $L_{j,c}(t)$ is the last observed purchase of neighbor $j$ in category $c$.
+
+The social influence term modifies category-specific demand according to
+
+\[
+\tilde{w}_{i,c}(t)=w_{i,c}(t)\left(1+\beta_s\frac{S_{i,c}(t)}{\sum_{k \in \mathcal{C}} S_{i,k}(t)}\right),
+\]
+
+where $\beta_s$ is the social influence coefficient.
+
+\subsection{Environmental Modulation and Crisis}
+Each agent is exposed to the same daily environment $E(t)$. The environment scales category-specific needs and includes a crisis variable. In the agent-level update, category need is multiplied by the corresponding environmental weight and by a crisis discount factor:
+
+\[
+\hat{w}_{i,c}(t)=\tilde{w}_{i,c}(t)\left(1-\frac{\mathrm{crisis}(t)}{3}\right)E_c(t).
+\]
+
+In scenario construction, crisis is additionally modeled asymmetrically by shifting the environment toward survival and away from discretionary categories.
+
+\subsection{Market Allocation under Budget Constraint}
+Needs are not interpreted as final purchases. Instead, they are passed through a market allocation stage subject to budget restriction. Let $B_i(t)$ denote current wealth and let the desired expenditures be $\hat{w}_{i,c}(t)$. The realized purchase vector $x_{i,c}(t)$ is obtained as the solution of
+
+\[
+\max_{x_{i,c}(t)\ge 0}\sum_{c \in \mathcal{C}} I_{i,c} x_{i,c}(t)
+\]
+
+subject to
+
+\[
+\sum_{c \in \mathcal{C}} x_{i,c}(t) \le B_i(t),
+\]
+
+\[
+0 \le x_{i,c}(t) \le \hat{w}_{i,c}(t), \qquad c \in \mathcal{C},
+\]
+
+where $I_{i,c}$ is the category-specific importance coefficient.
+
+\section{Experimental Design}
+The study is organized in two stages. First, the baseline simulation is validated against the transaction-derived pre-crisis environment. Second, the validated baseline is used to generate synthetic counterfactual scenarios. Two main classes of scenarios are considered: crisis scenarios of increasing intensity and recommendation scenarios targeted at self-realization consumption. Combined crisis-plus-recommendation scenarios are also analyzed.
+
+The empirical validation in this study is limited to the pre-crisis baseline regime, for which real transaction-derived data are available. All crisis, recommendation, and combined intervention scenarios are therefore interpreted as counterfactual synthetic regimes generated on top of a validated baseline model, rather than as directly verified historical reconstructions.
+
+\section{Validation Metrics}
+The baseline synthetic environment is compared with the real transaction-derived environment using four groups of metrics: mean category shares, weekday profiles, monthly profiles, and temporal dependence.
+
+For each category $c$, the average share over the full horizon is
+\[
+\bar{x}_c=\frac{1}{T}\sum_{t=1}^{T}x_c(t).
+\]
+
+To quantify the discrepancy between real and synthetic quantities, we use the mean absolute error (MAE). For a generic category-level series $x_c(t)$ and its synthetic counterpart $\hat{x}_c(t)$, the MAE is defined as
+\[
+\mathrm{MAE}_c=\frac{1}{T}\sum_{t=1}^{T}\left|x_c(t)-\hat{x}_c(t)\right|.
+\]
+
+Temporal persistence is evaluated through autocorrelation at lag $\ell$:
+\[
+\rho_c(\ell)=\mathrm{Corr}\bigl(x_c(t),x_c(t-\ell)\bigr).
+\]
+
+In the empirical evaluation, we compare (i) category-wise mean shares, (ii) average weekday profiles, (iii) average monthly profiles, and (iv) autocorrelation functions computed on daily category shares.
+
+\section{Results}
+
+\subsection{Baseline Validation}
+This subsection reports the validation of the baseline model against real transaction-derived data; all later regimes are counterfactual synthetic scenarios generated from that validated baseline.
+
+Table~\ref{tab:baseline_metrics} summarizes the main validation results. The baseline simulation reproduces the broad empirical structure of the real environment, although the fit is not uniform across categories. The smallest discrepancy is observed for survival, while the largest deviation is observed for socialization. The overall mean-share MAE across the three categories is 0.0320.
+
+At a more detailed level, the comparison of weekday profiles indicates that the model captures the weekly structure of consumption reasonably well. The overall weekday-profile MAE is 0.0146, which suggests that the simulation preserves the day-of-week redistribution pattern better than it preserves the exact global category proportions. Monthly profiles and autocorrelation functions provide an additional view of structural similarity and temporal realism.
+
+\begin{table}[tbp]
+\centering
+\caption{Baseline validation metrics for the real and synthetic environments.}
+\label{tab:baseline_metrics}
+\begin{tabular}{lccc}
+\toprule
+Metric / Category & Real & Synthetic & Abs. diff. \\
+\midrule
+Mean share: survival & 0.4659 & 0.4496 & 0.0163 \\
+Mean share: socialization & 0.1641 & 0.2121 & 0.0480 \\
+Mean share: self-realization & 0.3700 & 0.3383 & 0.0317 \\
+\midrule
+Overall mean-share MAE & \multicolumn{3}{c}{0.0320} \\
+Overall weekday-profile MAE & \multicolumn{3}{c}{0.0146} \\
+Monthly-profile MAE & \multicolumn{3}{c}{0.0101} \\
+Autocorrelation MAE & \multicolumn{3}{c}{0.0234} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:baseline_daily} shows the day-by-day comparison of real and synthetic category shares. Figure~\ref{fig:baseline_weekday} presents the corresponding weekday profile, Figure~\ref{fig:baseline_monthly} shows the monthly comparison, and Figure~\ref{fig:baseline_acf} compares autocorrelation structure.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/real_vs_synth_daily_baseline.png}
+\caption{Real versus synthetic daily category shares in the validated baseline model.}
+\label{fig:baseline_daily}
+\end{figure}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.82\linewidth]{figures/real_vs_synth_weekday_baseline.png}
+\caption{Real versus synthetic weekday category share profile.}
+\label{fig:baseline_weekday}
+\end{figure}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.82\linewidth]{figures/real_vs_synth_monthly_baseline.png}
+\caption{Real versus synthetic monthly category share profile.}
+\label{fig:baseline_monthly}
+\end{figure}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.96\linewidth]{figures/acf_comparison_baseline.png}
+\caption{Real versus synthetic autocorrelation structure of daily category shares.}
+\label{fig:baseline_acf}
+\end{figure}
+
+\subsection{Crisis Scenarios}
+The model was used to generate synthetic crisis scenarios of increasing intensity. Since no real crisis-period transaction sample was available for direct validation, these trajectories were treated as plausible counterfactual synthetic data derived from a validated pre-crisis baseline.
+
+The crisis mechanism was modeled asymmetrically. As crisis intensity increased, the environment was shifted in favor of survival consumption and against discretionary categories. This produced a clear monotonic structural response.
+
+Relative to the validated baseline, the mild crisis scenario increases the mean survival share by approximately 0.025, while reducing self-realization by about 0.020. Under the medium crisis scenario, the survival share increases by about 0.050 and the self-realization share decreases by about 0.039. The strong crisis scenario produces the largest shift, with survival increasing by about 0.083 and self-realization decreasing by about 0.065. Socialization also declines, although more moderately than self-realization.
+
+\subsection{Recommendation Scenarios}
+Recommendation pressure targeted at self-realization increases the share of self-realization consumption and reduces the share of survival. Compared with the validated baseline, the mild recommendation scenario increases the mean self-realization share by approximately 0.016 and reduces survival by about 0.012. The medium recommendation scenario strengthens this effect: self-realization increases by about 0.031, while survival decreases by about 0.024. Socialization changes only slightly, which indicates that the recommendation mechanism is concentrated primarily in the intended category. In this sense, recommendation acts as a targeted reallocative mechanism rather than a uniform demand shock.
+
+\subsection{Crisis Mitigation through Recommendation}
+The combined crisis-plus-recommendation scenarios show that recommendation does not fully restore the pre-crisis structure, but it partially offsets the contraction of self-realization under crisis. For example, the mild crisis scenario alone reduces the self-realization share by about 0.020 relative to baseline, whereas the combined mild-crisis-plus-mild-recommendation scenario reduces it by only about 0.005. Similarly, the medium crisis scenario alone reduces self-realization by about 0.039, while the combined medium-crisis-plus-medium-recommendation scenario reduces it by only about 0.010. Thus, recommendation does not fully restore the pre-crisis structure, but it substantially weakens the contraction of self-realization under crisis conditions.
+
+Figure~\ref{fig:all_means} summarizes the mean category shares across the baseline, crisis, recommendation, and combined scenarios. Figure~\ref{fig:all_effects} shows the corresponding deviations from the validated baseline. Figure~\ref{fig:self_realization_scenarios} highlights the temporal behavior of self-realization under the main scenario regimes.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.96\linewidth]{figures/mean_category_shares_all_scenarios.png}
+\caption{Mean category shares across baseline, crisis, recommendation, and combined scenarios.}
+\label{fig:all_means}
+\end{figure}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.96\linewidth]{figures/scenario_effects_all_scenarios.png}
+\caption{Scenario effects relative to baseline across all scenario types.}
+\label{fig:all_effects}
+\end{figure}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/self_realization_crisis_recommendation.png}
+\caption{Self-realization share under baseline, crisis, recommendation, and combined scenarios.}
+\label{fig:self_realization_scenarios}
+\end{figure}
+
+\subsection{Summary of Empirical Findings}
+Taken together, the empirical results support three main conclusions. First, the baseline model reproduces the key structural properties of real pre-crisis consumption data with sufficiently low aggregate error. Second, crisis scenarios generate coherent reallocation toward survival and away from more discretionary categories. Third, recommendation pressure aimed at self-realization can partially compensate for crisis-induced structural contraction.
+
+\section{Discussion}
+The results demonstrate that lightweight agent-based artificial intelligence remains a viable alternative to more computationally expensive agent architectures when the modeled object consists of many simple routine decision-makers. The present framework does not require language-based reasoning or costly inference infrastructure, yet it reproduces important aggregate features of real consumer data with low error.
+
+The introduction of habit formation and social influence proved essential for improving temporal realism. The crisis and recommendation experiments further show that the model can produce not only stress-induced contraction, but also mitigated and partially compensated synthetic regimes. This makes the framework useful for synthetic data generation in artificial intelligence pipelines involving stress testing, sensitivity analysis, and controlled experimentation.
+
+At the same time, the study has limitations. The validation sample covers only pre-crisis conditions, crisis scenarios cannot be directly verified against real crisis-period transactions, the model abstracts from additional contextual heterogeneity such as geographic variation, and the category mapping from merchant codes to conceptual consumption classes necessarily involves simplification.
+
+Nevertheless, these limitations do not negate the main contribution. The model is validated for baseline realism where real data are available and is then used for disciplined counterfactual generation in regimes where real observations are unavailable or insufficient. In this sense, the framework is not intended as a direct predictor of crisis trajectories, but as a generator of behaviorally plausible synthetic regimes anchored in a validated empirical baseline.
+
+\section{Conclusion}
+This paper proposed a lightweight agent-based artificial intelligence framework for consumer behavior modeling, validation on real transaction-derived data, and synthetic scenario generation. The model combines internal need dynamics, budget-constrained market allocation, habit formation, and social influence in a computationally simple but behaviorally expressive structure.
+
+The framework was validated against real pre-crisis consumption data aggregated into survival, socialization, and self-realization categories. The baseline synthetic output reproduced key structural properties of the real data, including mean category shares, weekday and monthly profiles, and temporal dependence with relatively low error.
+
+After baseline validation, the model was used to generate synthetic crisis and recommendation scenarios. The crisis scenarios shifted demand toward survival consumption and away from discretionary categories, especially self-realization. Recommendation scenarios increased self-realization and partially offset crisis-induced contraction when applied in combination with crisis. These findings show that the model can generate plausible synthetic regimes that are not historical copies, but remain behaviorally interpretable and structurally coherent.
+
+The practical significance of the study lies in its relevance for artificial intelligence workflows. A validated simulation of this kind is useful not only for simulation itself, but also for generating synthetic regimes that are unavailable in historical logs and can therefore support model development, validation, and stress testing under both baseline and counterfactual conditions.
+
+\begin{thebibliography}{9}
+
+\bibitem{guleva2023value}
+Guleva V.Yu., Kovatsev A.N., Surikov A.G., Chunaev P.V., Gornova G.V., Boukhanovskiy A.V.
+Value-based modeling of economic decision making in conditions of unsteady environment.
+\textit{Scientific and Technical Journal of Information Technologies, Mechanics and Optics},
+2023, vol.~23, no.~1, pp.~121--135 (in Russian).
+DOI: 10.17586/2226-1494-2023-23-1-121-135.
+
+\end{thebibliography}
+
+\end{document}
